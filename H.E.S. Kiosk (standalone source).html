@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>H.E.S. Kiosk</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="prototype/styles/kiosk.css" />
+
+<!-- Resources referenced as strings inside JSX (not direct HTML attributes) —
+     lift them so the offline bundler can inline them. The chrome.jsx code
+     reads `window.__resources.hesLogo` when present, falling back to the
+     file path during normal (non-bundled) development. -->
+<meta name="ext-resource-dependency" content="prototype/assets/hes-logo-full.png" data-resource-id="hesLogo" />
+
+<style>
+  /* No-script fallback */
+  body { background: #0a0a0a; color: white; font-family: sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- Splash / no-JS fallback the bundler shows while unpacking the inlined assets. -->
+<template id="__bundler_thumbnail" data-bg-color="#1A1F8F">
+  <svg viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1080" height="1920" fill="#1A1F8F"/>
+    <g transform="translate(540 960)" text-anchor="middle" font-family="'League Spartan', system-ui, sans-serif" font-weight="800">
+      <text y="-40" fill="#F5C400" font-size="320" letter-spacing="-12">H.E.S.</text>
+      <text y="120" fill="#FFFFFF" font-size="64" letter-spacing="8">JCC</text>
+      <circle cx="0" cy="280" r="14" fill="#F5C400"/>
+      <circle cx="-44" cy="280" r="10" fill="#F5C400" opacity="0.6"/>
+      <circle cx="44" cy="280" r="10" fill="#F5C400" opacity="0.6"/>
+    </g>
+  </svg>
+</template>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="prototype/scripts/data.js"></script>
+
+<!-- ============================================================
+     Tweakable defaults — written back to disk by the host whenever
+     the Tweaks toolbar toggles a value. Keep this as the sole
+     EDITMODE block in the file.
+     ============================================================ -->
+<script>
+  window.__HES_TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+    "predictiveEnabled": true,
+    "maxPredictions": 4,
+    "matchMode": "contains"
+  }/*EDITMODE-END*/;
+</script>
+
+<!-- ============================================================
+     Sanity CMS configuration
+     Fill in your project credentials below. Until set, the kiosk
+     falls back to HES_DATA.suggestions and skips analytics writes.
+     A WRITE-enabled token is required for the analytics logging.
+     ============================================================ -->
+<script>
+  window.HES_SANITY_CONFIG = {
+    projectId: "uoo0e4f2",
+    dataset:   "production",
+    token:     "skAwDrcyS6gjkFBTuxaNHpiYtbFmzGLlHRYyZxTvMCNPKAvsJerQPbmjfvFvZl647NRlDhVWY9AVzvNFYhN5thskzqWmAaUtPbfq1XnTqfA1nvpzoBfubbSAqgmv5b4ULVRKK2Kz7BqH61wKSpc5pusdJJ3bM1vm9Hl7nb5L6V8dzqGIXdNR",
+    apiVersion: "2024-01-01",
+  };
+</script>
+<script src="prototype/scripts/sanity.js"></script>
+
+<script type="text/babel" src="prototype/scripts/chrome.jsx"></script>
+<script type="text/babel" src="prototype/scripts/pages.jsx"></script>
+<script type="text/babel" src="prototype/scripts/tweaks-panel.jsx"></script>
+<script type="text/babel" src="prototype/scripts/app.jsx"></script>
+</body>
+</html>

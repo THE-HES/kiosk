@@ -1,0 +1,5 @@
+---
+interface Props { label: string; accent: "yellow" | "orange" | "blue" | "red" }
+const { label, accent } = Astro.props;
+---
+<div class={`k-section-pill ${accent}`}>{label}</div>

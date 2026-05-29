@@ -1,0 +1,20 @@
+---
+// The "Welcome to the H.E.S." card with the search bar.
+// On tap, mount the Keyboard React component (loaded lazily).
+---
+<div class="k-hero">
+  <h1>
+    <span class="strong">Welcome to the H.E.S.</span>
+    How can we help you?
+  </h1>
+  <div class="k-search" id="k-search" data-empty="true">
+    <span class="k-search-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    </span>
+    <span class="k-search-text placeholder" id="k-search-text">Type your question here…</span>
+  </div>
+</div>
+<div id="k-keyboard-mount"></div>
+<script>
+  import("../components/react/keyboardController.ts").then(m => m.attach());
+</script>

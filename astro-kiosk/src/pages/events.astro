@@ -1,0 +1,31 @@
+---
+import KioskLayout from "../layouts/KioskLayout.astro";
+import Hero from "../components/Hero.astro";
+import SectionPill from "../components/SectionPill.astro";
+import { getEvents } from "../lib/content";
+
+const events = await getEvents();
+function fmt(iso: string) {
+  return new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+---
+<KioskLayout showBack>
+  <div class="k-page">
+    <Hero />
+    <SectionPill label="Events" accent="blue" />
+    <div class="k-content">
+      {events.map((e) => (
+        <div class="k-group">
+          <div class="k-group-title">
+            <span class="k-icon-pill" style="background:#5BC0F8">▦</span>
+            {e.title}
+          </div>
+          <div style="padding-left:64px">
+            <div style="color:#E8363A;font-weight:700;font-size:22px;margin-bottom:6px">{fmt(e.startsAt)}</div>
+            <div style="font-size:24px;line-height:1.45;color:#1A1F8F">{e.summary}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</KioskLayout>

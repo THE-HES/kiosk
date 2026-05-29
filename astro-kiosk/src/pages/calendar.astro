@@ -1,0 +1,31 @@
+---
+import KioskLayout from "../layouts/KioskLayout.astro";
+import Hero from "../components/Hero.astro";
+import SectionPill from "../components/SectionPill.astro";
+import { getCalendar } from "../lib/content";
+
+const rows = await getCalendar();
+function t(iso: string) {
+  return new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+}
+---
+<KioskLayout showBack>
+  <div class="k-page">
+    <Hero />
+    <SectionPill label="Calendar" accent="red" />
+    <div class="k-content">
+      <div class="k-cal-grid">
+        <div class="k-cal-head">Time</div>
+        <div class="k-cal-head">Event</div>
+        <div class="k-cal-head">Room</div>
+        {rows.map((r) => (
+          <>
+            <div class="k-cal-cell time">{t(r.startsAt)} – {t(r.endsAt)}</div>
+            <div class="k-cal-cell">{r.title}</div>
+            <div class="k-cal-cell">{r.room}</div>
+          </>
+        ))}
+      </div>
+    </div>
+  </div>
+</KioskLayout>

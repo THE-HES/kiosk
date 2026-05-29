@@ -1,0 +1,130 @@
+---
+// Shared chrome for every kiosk page: full-bleed 1080x1920 portrait stage,
+// header, footer, "back to home", and slot for page content.
+// Scaling is done in pure CSS (.kiosk-frame transform) so there is no
+// flash of unscaled content on navigation. Header/Footer/Attractor/Modal
+// are marked transition:persist so their DOM (and live state) survives
+// across Astro view-transition navigations.
+interface Props {
+  showBack?: boolean;
+  title?: string;
+}
+const { showBack = false, title = "H.E.S. Kiosk" } = Astro.props;
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { ViewTransitions } from "astro:transitions";
+import "../styles/kiosk.css";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>{title}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <ViewTransitions />
+</head>
+<body>
+  <div class="kiosk-viewport">
+    <div class="kiosk-frame">
+      <Header transition:persist="hes-header" />
+
+      {showBack && (
+        <a class="k-back" href="/">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+          Back to Home
+        </a>
+      )}
+
+      <slot />
+
+      <Footer transition:persist="hes-footer" />
+
+      {/* ---- Help modal (hidden until #k-help-btn is tapped) ---- */}
+      <div class="k-modal-backdrop" id="k-help-modal" hidden transition:persist="hes-help">
+        <div class="k-modal">
+          <h2>Need a hand?</h2>
+          <p>
+            Visit the front desk in the main lobby, or call the H.E.S. office at <strong>718.241.3000</strong>.
+            Staff are here Monday – Friday, 9 AM – 7 PM.
+          </p>
+          <p style="opacity:0.7;font-size:22px">9502 Seaview Avenue, Brooklyn, NY 11236</p>
+          <div class="k-modal-row">
+            <button class="k-modal-btn" id="k-help-close">Got it</button>
+          </div>
+        </div>
+      </div>
+
+      {/* ---- Attractor splash. Starts hidden; the script below decides whether to show it. ---- */}
+      <div class="k-attractor is-hidden" id="k-attractor" transition:persist="hes-attractor">
+        <img class="k-attractor-logo" src="/hes-logo-full.png" alt="H.E.S. JCC" />
+        <div class="tap">— TAP THE SCREEN TO BEGIN —</div>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline>
+    // Runs once on first load, and again only if the chrome ever gets re-rendered.
+    // Idempotent: re-binding the same listeners is harmless because of the __kiosk* guards.
+    (function () {
+      function init() {
+        var attractor = document.getElementById('k-attractor');
+        var helpBtn   = document.getElementById('k-help-btn');
+        var helpModal = document.getElementById('k-help-modal');
+        var helpClose = document.getElementById('k-help-close');
+
+        // Help modal
+        if (helpBtn && !helpBtn.__kioskBound) {
+          helpBtn.__kioskBound = true;
+          helpBtn.addEventListener('click', function () { helpModal && helpModal.removeAttribute('hidden'); });
+          helpClose && helpClose.addEventListener('click', function () { helpModal && helpModal.setAttribute('hidden', ''); });
+          helpModal && helpModal.addEventListener('click', function (e) {
+            if (e.target === helpModal) helpModal.setAttribute('hidden', '');
+          });
+        }
+
+        // Attractor (splash). On first visit show it; after that, only show after idle.
+        var IDLE_MS = 90000;
+        var KEY = 'kioskLastActive';
+        function markActive() { sessionStorage.setItem(KEY, String(Date.now())); }
+        function recentlyActive() {
+          var t = parseInt(sessionStorage.getItem(KEY) || '0', 10);
+          return t && (Date.now() - t) < IDLE_MS;
+        }
+        function show() { attractor && attractor.classList.remove('is-hidden'); }
+        function hide() { attractor && attractor.classList.add('is-hidden'); markActive(); }
+
+        // Initial visibility
+        if (recentlyActive()) hide(); else show();
+
+        function resetIdle() {
+          markActive();
+          if (window.__kioskIdleTimer) clearTimeout(window.__kioskIdleTimer);
+          window.__kioskIdleTimer = setTimeout(function () {
+            if (location.pathname !== '/') { location.href = '/'; return; }
+            show();
+          }, IDLE_MS);
+        }
+        resetIdle();
+
+        if (attractor && !attractor.__kioskBound) {
+          attractor.__kioskBound = true;
+          attractor.addEventListener('click', function () { hide(); resetIdle(); });
+        }
+        if (!window.__kioskActivityBound) {
+          window.__kioskActivityBound = true;
+          ['mousemove','touchstart','keydown','click'].forEach(function (ev) {
+            window.addEventListener(ev, function () {
+              var a = document.getElementById('k-attractor');
+              if (a && !a.classList.contains('is-hidden')) return;
+              resetIdle();
+            }, { passive: true });
+          });
+        }
+      }
+      init();
+      document.addEventListener('astro:page-load', init);
+    })();
+  </script>
+</body>
+</html>

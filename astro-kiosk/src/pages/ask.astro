@@ -1,0 +1,33 @@
+---
+import KioskLayout from "../layouts/KioskLayout.astro";
+import Hero from "../components/Hero.astro";
+
+const question = Astro.url.searchParams.get("q") ?? "";
+---
+<KioskLayout showBack>
+  <div class="k-page">
+    <Hero />
+    <div class="k-answer" id="k-answer">
+      <div class="k-thinking">
+        <span class="k-thinking-dots"><span /><span /><span /></span>
+        Looking that up for you…
+      </div>
+    </div>
+  </div>
+</KioskLayout>
+<script define:vars={{ question }}>
+  fetch("/api/ask", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ question }),
+  })
+    .then((r) => r.json())
+    .then((j) => {
+      const el = document.getElementById("k-answer");
+      if (el) el.innerHTML = j.html ?? "<p>Sorry — please try again or ask at the front desk.</p>";
+    })
+    .catch(() => {
+      const el = document.getElementById("k-answer");
+      if (el) el.innerHTML = "<p>Sorry — please try again or ask at the front desk.</p>";
+    });
+</script>

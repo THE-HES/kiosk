@@ -1,0 +1,31 @@
+---
+import KioskLayout from "../layouts/KioskLayout.astro";
+import Hero from "../components/Hero.astro";
+import SectionPill from "../components/SectionPill.astro";
+import { groupBy } from "../lib/sanity";
+import { getPrograms } from "../lib/content";
+
+const programs = await getPrograms();
+const groups = groupBy(programs);
+---
+<KioskLayout showBack>
+  <div class="k-page">
+    <Hero />
+    <SectionPill label="Programs" accent="yellow" />
+    <div class="k-content">
+      {groups.map((g) => (
+        <div class="k-group">
+          <div class="k-group-title">
+            <span class="k-icon-pill" style="background:#F5C400">★</span>
+            {g.group}
+          </div>
+          <ul class="k-list">
+            {g.items.map((it) => (
+              <li><span class="lbl">{it.title}</span>: {it.summary}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</KioskLayout>
